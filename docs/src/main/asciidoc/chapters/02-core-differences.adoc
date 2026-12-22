@@ -1,0 +1,9 @@
+== Core Differences
+
+=== Compile-time and runtime dependency injection
+
+=== Reflection and annotation processing
+
+=== Startup time and memory
+
+=== Comparison at a glance

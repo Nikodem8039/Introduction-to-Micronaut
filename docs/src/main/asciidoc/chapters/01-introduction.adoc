@@ -1,0 +1,13 @@
+== Introduction
+
+=== What is Micronaut?
+
+=== Why look at it if you know Spring Boot?
+
+=== What we will build
+
+=== Prerequisites
+
+=== A first look
+
+=== Structure of this guide

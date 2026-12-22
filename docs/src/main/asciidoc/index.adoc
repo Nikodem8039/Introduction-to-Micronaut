@@ -1,0 +1,29 @@
+= Introduction to Micronaut: A Comparison with Spring Boot
+Nikodem Drabik
+v0.1, 2026-12-22
+:doctype: book
+:toc:
+:toc-title: Table of Contents
+:toclevels: 2
+:sectnums:
+:icons: font
+:experimental:
+
+include::chapters/01-introduction.adoc[]
+
+include::chapters/02-core-differences.adoc[]
+
+include::chapters/03-setup.adoc[]
+
+include::chapters/04-first-endpoint.adoc[]
+
+include::chapters/05-data.adoc[]
+
+include::chapters/06-web-page.adoc[]
+
+include::chapters/07-testing.adoc[]
+
+include::chapters/08-conclusion.adoc[]
+
+[bibliography]
+== References

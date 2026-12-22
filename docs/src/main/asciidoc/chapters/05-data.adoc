@@ -1,0 +1,11 @@
+== Working with Data
+
+=== Adding the database
+
+=== Entities and repositories
+
+=== Creating, listing and deleting expenses
+
+=== Totals per category
+
+=== Validation

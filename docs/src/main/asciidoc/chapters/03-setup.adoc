@@ -1,0 +1,7 @@
+== Setting Up the Project
+
+=== Creating a project with Micronaut Launch
+
+=== Project structure
+
+=== Running the application

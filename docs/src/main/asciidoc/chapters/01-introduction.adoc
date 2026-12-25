@@ -1,13 +1,67 @@
 == Introduction
 
+If you write web applications in Java, you have most likely used Spring Boot in the past.
+However, the Java ecosystem offers several other frameworks worth exploring. 
+One of them is Micronaut, which provides a familiar development experience while taking a different approach under the hood. 
+This guide explores its features, architecture and key differences compared to the Spring Boot framework.
+
 === What is Micronaut?
+
+Micronaut is an open-source framework for building applications on the Java Virtual Machine. 
+It was created by developers who had previously worked on the Grails framework, and was released in 2018. 
+You can use it with Java, Kotlin and Groovy, among other languages.
+
+As a framework, Micronaut is very flexible. 
+You can build many kinds of applications with it, from command-line tools to microservices, but in this guide we use it for a web application. 
+For that, it provides most of what we need:
+
+* *Dependency injection*, so your classes do not have to create the objects they depend on
+* An *HTTP server and client*. The server runs inside of your application and uses Netty by default, whilst Spring Boot normally comes with Tomcat
+* *Configuration* through files, environment variables and more
+* *Data access* through Micronaut Data, which prepares database queries while your code is being compiled
+* *Testing support*, which can start the whole application for a test
+
+Micronaut is split into modules, so you only add what your project needs. 
+An application can also be compiled into a native executable with GraalVM, which can run without a separate JVM installation.
+We will not need this here, but it is good to know that it exists.
 
 === Why look at it if you know Spring Boot?
 
+Much of Micronaut will feel familiar to you. 
+Its creators took inspiration from Spring, Spring Boot and Grails, with the goal of making it easy to learn for developers coming from other Java frameworks. 
+You will write controllers, services and repositories just like before, often using annotations with nearly identical names.
+
+So why bother with it at all? The answer lies in how and when the framework handles things behind the scenes.
+
+When a Spring Boot application starts, it processes its configuration, discovers components and works out how everything fits together. 
+Micronaut does much of this earlier during compilation: It generates additional classes containing this information, reducing the need for runtime reflection.
+
+According to the Micronaut documentation, this results in faster startup times and lower memory usage.
+We will put these particular claims to the test in <<core-differences>>.
+
 === What we will build
+
+But reading about a framework only gets you so far, so we will build a small *expense tracker* together as the guide goes on.
+You enter what you spent your money on, and the app shows you where it all went. 
+When we are done, it will be able to:
+
+* add, list and delete expenses
+* add up how much you spent per category, for example on food or transport
+* reject invalid input, such as a negative amount
+* show everything on a simple web page
+
+The app grows with each chapter. Whenever something works differently in Spring Boot, you will see both versions next to each other.
+
+The finished code is available at https://github.com/Nikodem8039/Introduction-to-Micronaut
 
 === Prerequisites
 
-=== A first look
+You should know Java and have built at least one small REST API with Spring Boot. If you know what `@RestController` and `@Autowired` do, you are ready to go. On your computer you need:
 
-=== Structure of this guide
+* a JDK, version 25 or newer (Spring Boot 4.2 already runs on Java 17, Micronaut 5 does not)
+* an IDE of your choice, for example IntelliJ IDEA
+* a browser and a terminal
+
+You do not have to install Gradle or a database, the project takes care of both.
+
+_Learn more: https://docs.micronaut.io/[Micronaut documentation]_

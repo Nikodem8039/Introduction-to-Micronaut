@@ -28,7 +28,7 @@ base:
   align: justify
   font_family: Noto Serif
   font_color: $brand_text_color
-  line_height_length: 20
+  line_height_length: 15
   line_height: $base_line_height_length / $base_font_size
 title_page:
   text_align: left
@@ -50,7 +50,7 @@ toc:
   background_image: image:Page.svg[pdfwidth=100%]
 page:
   layout: portrait
-  margin: [25mm, 20mm, 15mm, 20mm]
+  margin: [25mm, 20mm, 22mm, 20mm]
   size: A4
 vertical_rhythm: $base_line_height_length
 prose:
@@ -108,7 +108,7 @@ literal:
   font_color: $brand_literal_color
   font_family: Knack
 conum:
-  font_family: Knack
+  font_family: M+ 1mn
   font_color: $brand_literal_color
   font_size: $base_font_size
   line_height: 4 / 3

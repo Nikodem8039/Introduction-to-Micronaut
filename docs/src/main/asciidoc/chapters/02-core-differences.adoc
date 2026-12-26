@@ -1,9 +1,149 @@
 == Core Differences
+On the surface, Micronaut and Spring Boot are hard to tell apart.
+Their internal differences, however, can have a noticeable impact on how applications behave.
 
 === Compile-time and runtime dependency injection
 
+In both frameworks you mark a class as a _bean_, and the framework creates it and passes it to whoever needs it.
+The code for this is almost the same:
+
+[source%unbreakable,java]
+----
+@Singleton // <1>
+public class GreetingService {
+    public String greet(String name) {
+        return "Hello " + name + "!";
+    }
+}
+
+@Controller("/hello") // <2>
+public class HelloController {
+    private final GreetingService service;
+
+    public HelloController(GreetingService service) { // <3>
+        this.service = service;
+    }
+    // ... the endpoint that calls service.greet(name)
+}
+----
+<1> In Spring Boot you would write `@Service` or `@Component` here.
+<2> In Spring Boot this would be `@RestController` and `@RequestMapping`.
+<3> Constructor injection works the same in both, even without an extra annotation.
+
+What differs is the moment at which the framework finds out that `HelloController` needs a `GreetingService`.
+
+Spring Boot does this when the application starts.
+By default, it scans the classpath for annotated components and registers a _bean definition_ for each one, which describes how to create the bean and what it needs.footnote:[Spring Framework documentation, https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html[Classpath Scanning and Managed Components]]
+This happens again on every single start, even though your classes have not changed in the meantime.
+
+Micronaut does much of this earlier, while your code is being compiled.
+It generates additional classes that contain the bean definitions (they implement the `BeanDefinition` interface).
+When the application starts, they only have to be loaded and are then used to create the beans.
+
+.Where the work happens. The red steps are the ones that Micronaut moves to compile time.
+image::compile-vs-startup.svg[pdfwidth=100%]
+
+[%unbreakable]
+NOTE: Spring Boot also supports _ahead-of-time (AOT) processing_, which moves part of this work to build time.
+You have to enable it separately though, whilst Micronaut always works this way.
+
 === Reflection and annotation processing
+
+Two terms come up again and again when people compare these frameworks:
+
+Reflection:: A running Java program inspects its own classes, for example to find out which annotations or constructors they have. This is flexible, but it can cost time and memory while the application is running.
+Annotation processing:: The Java compiler calls a plugin that reads the annotations in your code and can generate new classes from them. This costs time as well, but only when you compile.
+
+Spring relies mostly on the first one, Micronaut on the second.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-how[How Does it Work?]]
+You can even see the result. After compiling the two classes from above, the build folder of the Micronaut project contains more than we wrote:
+
+[source%unbreakable,text]
+----
+GreetingService.class
+$GreetingService$Definition.class         <1>
+HelloController.class
+$HelloController$Definition.class         <1>
+$HelloController$Definition$Exec.class    <2>
+----
+<1> Describes the bean: how to create it and what it needs.
+<2> Calls the methods of the controller directly, so no reflection is needed for it.
+
+A normal build of the Spring Boot project does not generate such bean definitions.
+
+The same idea applies to _AOP proxies_, which are wrappers that a framework puts around your class, for example to start a database transaction before a method runs.
+Spring creates them at runtime,footnote:[Spring Framework documentation, https://docs.spring.io/spring-framework/reference/core/aop/proxying.html[Proxying Mechanisms]] whilst Micronaut normally generates them during compilation.
+
+Compile-time does not mean that the compiler finds every mistake.
+When `@Singleton` is removed from the `GreetingService`, the Micronaut project still compiles and starts without complaining, and only the first request fails with an error 500.
+Spring Boot refuses to start with a clear message if `@Service` is missing.
+
+The reason is that Micronaut creates singletons only when they are needed, so the missing bean is not noticed until the controller is created.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-eagerInit[Eager Initialization of Singletons]]
+If you would rather find out at startup, you can call `eagerInitSingletons(true)` where the application is started in the `main` method.
 
 === Startup time and memory
 
-=== Comparison at a glance
+The differences from the last two sections are also a major reason why Micronaut starts faster and needs less memory.
+Work done at compile time does not have to be repeated at startup.
+Spring also keeps reflection data in memory, which Micronaut mostly avoids.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-_why_doesnt_micronaut_use_spring[Why Doesn't Micronaut use Spring?]]
+
+To see how much of this shows in practice, I started a minimal version of the application ten times in each framework, with only the simple controller and service from above.
+
+.Median of ten starts, lower is better
+[%unbreakable,cols="4,2,2",options="header"]
+|===
+|Measurement |Spring Boot 4.2.1 |Micronaut 5.2.10
+
+|Startup time reported by the framework
+|2.48 s
+|0.86 s
+
+|Time until the first request was answered
+|3.25 s
+|1.74 s
+
+|Memory used by the process
+|242 MB
+|176 MB
+
+|Classes loaded
+|7284
+|5618
+|===
+
+Micronaut answered its first request in about half the time and needed roughly a quarter less memory.
+It also loaded far fewer classes, which costs less time and memory as well.
+
+[%unbreakable]
+NOTE: This is a tiny application on one laptop, so your results will differ. You can try it yourself with the two projects in the repository.
+
+=== Threads and blocking code
+
+By default, Spring Boot (with Spring MVC) uses Tomcat and Micronaut uses Netty.
+
+Tomcat:: Every request gets its own thread from a pool, with up to 200 threads by default. If your code has to wait for the database, only this one thread waits. Spring Boot can also use virtual threads here, but you have to turn them on with `spring.threads.virtual.enabled`.
+Netty:: A small number of _event loop_ threads share all requests. By default, Micronaut runs your controller methods directly on them. This saves threads, but a method that waits for the database also holds up the other requests on the same thread.
+
+In Micronaut, code that has to wait should therefore run on a different thread:footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-reactiveServer[Reactive HTTP Request Processing]]
+
+[source%unbreakable,java]
+----
+@Get("/{name}")
+@ExecuteOn(TaskExecutors.BLOCKING) // <1>
+public String greet(String name) {
+    return service.greet(name);
+}
+----
+<1> Runs the method on a separate thread, on Java 25 a virtual one. The event loop stays free.
+
+Printing `Thread.currentThread().getName()` in the method shows, for example:
+
+[source%unbreakable,text]
+----
+Spring Boot                  http-nio-8080-exec-2
+Micronaut                    default-eventLoopGroup-2-2
+Micronaut with @ExecuteOn    virtual-executor-...
+----
+
+Our `HelloController` never waits, but this becomes important with the database in <<working-with-data>>.
+
+_Learn more: https://docs.micronaut.io/5.2.x/core/[Micronaut documentation]; https://docs.spring.io/spring-boot/reference/packaging/aot.html[Ahead-of-time processing in Spring Boot]_

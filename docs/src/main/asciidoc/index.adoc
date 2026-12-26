@@ -25,11 +25,3 @@ include::chapters/06-web-page.adoc[]
 include::chapters/07-testing.adoc[]
 
 include::chapters/08-conclusion.adoc[]
-
-[bibliography]
-== References
-
-* Micronaut. _Micronaut Documentation_. https://docs.micronaut.io/ (accessed 2026-12-24)
-* Micronaut. _Micronaut Website: FAQ and Release Announcements_. https://micronaut.io/ (accessed 2026-12-24)
-* Spring. _Spring Boot Documentation_. https://docs.spring.io/spring-boot/ (accessed 2026-12-24)
-* Spring. _Spring Framework Documentation_. https://docs.spring.io/spring-framework/reference/ (accessed 2026-12-24)

@@ -9,6 +9,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -34,6 +35,25 @@ class ExpenseControllerTest {
     @Test
     void rejectsANegativeAmount() {
         assertThat(post("-1")).hasStatus(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void doesNotReplaceAnExistingExpense() {
+        Expense first = repository.save(new Expense(null, "Coffee",
+                new BigDecimal("4.50"), Category.FOOD, LocalDate.of(2026, 12, 1)));
+        long before = repository.count();
+
+        assertThat(mvc.post().uri("/expenses")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"id": %d, "description": "Tea", "amount": 3.00,
+                         "category": "FOOD", "date": "2026-12-02"}"""
+                        .formatted(first.id())))
+                .hasStatus(HttpStatus.CREATED);
+
+        assertThat(repository.count()).isEqualTo(before + 1);
+        assertThat(repository.findById(first.id()))
+                .hasValueSatisfying(e -> assertThat(e.description()).isEqualTo("Coffee"));
     }
 
     private MockMvcTester.MockMvcRequestBuilder post(String amount) {

@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @MicronautTest
@@ -42,6 +43,21 @@ class ExpenseControllerTest {
                         HttpRequest.POST("/", expense("-1"))));
 
         assertEquals(HttpStatus.BAD_REQUEST, error.getStatus());
+    }
+
+    @Test
+    void doesNotReplaceAnExistingExpense() {
+        Expense first = client.toBlocking().retrieve(
+                HttpRequest.POST("/", expense("4.50")), Expense.class);
+        Expense sameId = new Expense(first.id(), "Tea", new BigDecimal("3.00"),
+                Category.FOOD, LocalDate.of(2026, 12, 2));
+
+        Expense second = client.toBlocking().retrieve(
+                HttpRequest.POST("/", sameId), Expense.class);
+
+        assertNotEquals(first.id(), second.id());
+        assertEquals("Coffee", repository.findById(first.id())
+                .orElseThrow().description());
     }
 
     private Expense expense(String amount) {

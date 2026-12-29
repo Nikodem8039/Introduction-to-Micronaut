@@ -18,7 +18,9 @@ public class ExpenseService {
     }
 
     public Expense add(Expense expense) {
-        return repository.save(expense);
+        // The database assigns the id, so an id from the client is ignored.
+        return repository.save(new Expense(null, expense.description(),
+                expense.amount(), expense.category(), expense.date()));
     }
 
     public void delete(Long id) {

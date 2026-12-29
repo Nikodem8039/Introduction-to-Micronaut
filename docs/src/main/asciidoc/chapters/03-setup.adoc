@@ -27,6 +27,7 @@ The folders are the same as in Spring Boot. These are the parts that matter for 
 ----
 Micronaut-Introduction-Demo/
   build.gradle.kts              dependencies and plugins
+  micronaut-cli.yml             the options chosen in Launch
   src/main/java/com/example/    our code, starts at Application.java
   src/main/resources/           settings in application.properties
   src/test/java/com/example/    tests

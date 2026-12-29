@@ -58,7 +58,14 @@ public interface ExpenseRepository
 }
 ----
 
-`CategoryTotal` is another `@Serdeable` record, with a `category` and a `total`.
+The totals need another small record:
+
+[source%unbreakable,java]
+----
+@Serdeable
+public record CategoryTotal(Category category, BigDecimal total) {
+}
+----
 
 Spring Data creates the class behind such an interface while the application is starting. Micronaut Data does it during compilation, and it even writes the SQL at that point.footnote:[Micronaut Data documentation, https://docs.micronaut.io/5.2.x/data/#data-introduction[Introduction]] The finished query is stored in one of the generated classes, here slightly shortened:
 
@@ -82,9 +89,43 @@ Spring Data finds the same typo, but only when the application starts. The SQL i
 
 === Creating and deleting
 
-The `ExpenseService` now gets the repository through its constructor and only passes the calls on. The controller is more interesting:
+The `ExpenseService` now uses the repository instead of the fixed list:
 
 [source%unbreakable,java]
+----
+@Singleton
+public class ExpenseService {
+    private final ExpenseRepository repository;
+
+    public ExpenseService(ExpenseRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Expense> findAll() {
+        return repository.findAllOrderByDateDesc();
+    }
+
+    public Expense add(Expense expense) {
+        return repository.save(new Expense(null,
+                expense.description(), expense.amount(),
+                expense.category(), expense.date()));
+    }
+
+    public void delete(Long id) {
+        repository.deleteById(id);
+    }
+
+    public List<CategoryTotal> totals() {
+        return repository.findTotals();
+    }
+}
+----
+
+Most methods only pass the call on, but `add()` creates a new `Expense` without an `id`. As in Spring Data, `save()` would otherwise update an existing expense if the request contains its `id`.
+
+The controller gets three new endpoints:
+
+[source,java]
 ----
 @Controller("/expenses")
 @ExecuteOn(TaskExecutors.BLOCKING)
@@ -112,9 +153,7 @@ public class ExpenseController {
 
 `@ExecuteOn` is the annotation from <<core-differences>>. JDBC makes the thread wait for the database, so these methods should not run on the event loop. On the class, it applies to every method, even to `currency()`, which would not need it. Nothing warns you if you forget it. The application still works, but it can get slow when many requests arrive at once.
 
-The parameter `id` has the same name as `{id}` in the path, so Micronaut connects the two by itself. In Spring, you would add `@PathVariable`.
-
-Micronaut knows your endpoints during compilation, so it can also check that the names match.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-_route_compile_time_validation[Route Compile-Time Validation]] With a typo like `@Delete("/{di}")`, the build fails:
+The parameter `id` has the same name as `{id}` in the path, so Micronaut connects the two by itself. In Spring, you would add `@PathVariable`. The names are also checked during compilation.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-_route_compile_time_validation[Route Compile-Time Validation]] With a typo like `@Delete("/{di}")`, the build fails:
 
 [source%unbreakable,text]
 ----

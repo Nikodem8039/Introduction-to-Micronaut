@@ -6,7 +6,14 @@ The code samples leave out the imports to keep them short. Your IDE can add them
 
 === The expenses
 
-All classes go next to `Application.java`. An expense is a record, and its category is an enum with the values `FOOD`, `TRANSPORT`, `LEISURE` and `OTHER`:
+All classes go next to `Application.java`. An expense is a record, and its category is an enum:
+
+[source%unbreakable,java]
+----
+public enum Category {
+    FOOD, TRANSPORT, LEISURE, OTHER
+}
+----
 
 [source%unbreakable,java]
 ----
@@ -20,10 +27,7 @@ public record Expense(
 }
 ----
 
-`@Serdeable` allows Micronaut to turn the record into JSON and back. You do not need anything like it in Spring Boot, where the JSON library inspects the class with reflection while the application is running. Micronaut prepares this during compilation, so it has to know in advance which classes you want to convert.footnote:[Micronaut Serialization documentation, https://docs.micronaut.io/5.2.x/serde/#serde-introduction[Introduction]]
-
-[%unbreakable]
-WARNING: If you forget `@Serdeable`, the project still compiles, but the request fails with an error 500. The log then tells you what is missing: `No serializable introspection present for type Expense`.
+`@Serdeable` allows Micronaut to turn the record into JSON and back. You do not need anything like it in Spring Boot, where the JSON library inspects the class with reflection while the application is running. Micronaut prepares this during compilation, so it has to know in advance which classes you want to convert.footnote:[Micronaut Serialization documentation, https://docs.micronaut.io/5.2.x/serde/#serde-introduction[Introduction]] If you forget the annotation, the project still compiles, but the request fails with an error 500.
 
 We do not have a database yet, so the service returns two fixed expenses for now:
 

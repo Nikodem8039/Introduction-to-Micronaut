@@ -40,7 +40,7 @@ Micronaut does much of this earlier, while your code is being compiled.
 It generates additional classes that contain the bean definitions (they implement the `BeanDefinition` interface).
 When the application starts, they only have to be loaded and are then used to create the beans.
 
-.Where the work happens. The red steps are the ones that Micronaut moves to compile time.
+.Where the work happens.
 image::compile-vs-startup.svg[pdfwidth=100%]
 
 [%unbreakable]
@@ -86,7 +86,7 @@ The differences from the last two sections are also a major reason why Micronaut
 Work done at compile time does not have to be repeated at startup.
 Spring also keeps reflection data in memory, which Micronaut mostly avoids.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-_why_doesnt_micronaut_use_spring[Why Doesn't Micronaut use Spring?]]
 
-To see how much of this shows in practice, I started a minimal version of the application ten times in each framework, with only the simple controller and service from above.
+To see how much of this shows in practice, the finished expense tracker from this guide was started ten times in each framework.
 
 .Median of ten starts, lower is better
 [%unbreakable,cols="4,2,2",options="header"]
@@ -94,27 +94,27 @@ To see how much of this shows in practice, I started a minimal version of the ap
 |Measurement |Spring Boot 4.2.1 |Micronaut 5.2.10
 
 |Startup time reported by the framework
-|2.48 s
-|0.86 s
+|2.64 s
+|1.00 s
 
 |Time until the first request was answered
-|3.25 s
-|1.74 s
+|3.17 s
+|1.52 s
 
 |Memory used by the process
-|242 MB
-|176 MB
+|287 MB
+|234 MB
 
 |Classes loaded
-|7284
-|5618
+|10415
+|8434
 |===
 
-Micronaut answered its first request in about half the time and needed roughly a quarter less memory.
-It also loaded far fewer classes, which costs less time and memory as well.
+Micronaut answered its first request in about half the time and needed almost a fifth less memory.
+It also loaded fewer classes, which costs less time and memory as well.
 
 [%unbreakable]
-NOTE: This is a tiny application on one laptop, so your results will differ. You can try it yourself with the two projects in the repository.
+NOTE: This is not a production-level application, and it was only tested on one laptop, so your results may vary. Both projects are in the repository.
 
 === Threads and blocking code
 
@@ -144,6 +144,6 @@ Micronaut                    default-eventLoopGroup-2-2
 Micronaut with @ExecuteOn    virtual-executor-...
 ----
 
-Our `HelloController` never waits, but this becomes important with the database in <<working-with-data>>.
+Our `HelloController` never waits, but this becomes important with the database in <<storing-expenses>>.
 
 _Learn more: https://docs.micronaut.io/5.2.x/core/[Micronaut documentation]; https://docs.spring.io/spring-boot/reference/packaging/aot.html[Ahead-of-time processing in Spring Boot]_

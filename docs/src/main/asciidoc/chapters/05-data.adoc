@@ -1,11 +1,126 @@
-== Working with Data
+== Storing Expenses
+
+Our two expenses are still fixed in the code. In this chapter they move to a database, and we add the endpoints for creating, deleting and adding up expenses.
 
 === Adding the database
 
-=== Entities and repositories
+We use Micronaut Data JDBC, which feels similar to Spring Data, and H2, a database that runs inside our application. To see what this needs, use the _Diff_ button from <<inside-a-micronaut-project>> with the features `data-jdbc`, `h2` and `validation`, and copy the new dependencies to `build.gradle.kts`.
 
-=== Creating, listing and deleting expenses
+Two of them are annotation processors, one for the database and one for validation. In `application.properties`, we describe the connection:
 
-=== Totals per category
+[source%unbreakable,properties]
+----
+datasources.default.url=jdbc:h2:mem:expenses;DB_CLOSE_DELAY=-1
+datasources.default.username=sa
+datasources.default.password=
+datasources.default.dialect=H2
+datasources.default.schema-generate=CREATE_DROP
+----
 
-=== Validation
+The last line lets Micronaut create the table from our record. This is handy for a small project, but the data is gone after every restart. For a real application, you would use a tool like Flyway.
+
+The `Expense` gets annotations for the table and for validation:
+
+[source%unbreakable,java]
+----
+@Serdeable
+@MappedEntity
+public record Expense(
+        @Id @GeneratedValue @Nullable Long id,
+        @NotBlank String description,
+        @NotNull @Positive
+        @MappedProperty(definition = "DECIMAL(10, 2)")
+        BigDecimal amount,
+        @NotNull Category category,
+        @NotNull LocalDate date) {
+}
+----
+
+[%unbreakable]
+WARNING: Do not leave out `@MappedProperty`. Without it, the generated column has no decimal places, and H2 silently rounds 23.90 to 24. This is easy to miss, because the answer to the request that creates the expense still says 23.90.
+
+=== A repository without runtime proxies
+
+As in Spring Data, we only write an interface:
+
+[source%unbreakable,java]
+----
+@JdbcRepository(dialect = Dialect.H2)
+public interface ExpenseRepository
+        extends CrudRepository<Expense, Long> {
+
+    List<Expense> findAllOrderByDateDesc();
+
+    @Query("""
+            SELECT category, SUM(amount) AS total
+            FROM expense GROUP BY category ORDER BY category""")
+    List<CategoryTotal> findTotals();
+}
+----
+
+`CategoryTotal` is another `@Serdeable` record, with a `category` and a `total`.
+
+Spring Data creates the class behind such an interface while the application is starting. Micronaut Data does it during compilation, and it even writes the SQL at that point.footnote:[Micronaut Data documentation, https://docs.micronaut.io/5.2.x/data/#data-introduction[Introduction]] The finished query is stored in one of the generated classes, here slightly shortened:
+
+[source%unbreakable,sql]
+----
+SELECT `id`, `description`, `amount`, `category`, `date`
+FROM `expense` ORDER BY `date` DESC
+----
+
+This is why the dialect is part of the annotation: the compiler has to know which database the SQL is for.
+
+It also means that the compiler checks the method names. With a typo like `findAllOrderByDatumDesc`, the build fails:
+
+[source%unbreakable,text]
+----
+error: Unable to implement Repository method: [...]
+Cannot order by non-existent property: datum
+----
+
+Spring Data finds the same typo, but only when the application starts. The SQL inside `@Query` is a different matter: a typo in there still compiles.
+
+=== Creating and deleting
+
+The `ExpenseService` now gets the repository through its constructor and only passes the calls on. The controller is more interesting:
+
+[source%unbreakable,java]
+----
+@Controller("/expenses")
+@ExecuteOn(TaskExecutors.BLOCKING)
+public class ExpenseController {
+    // ... constructor, findAll() and currency() as before
+
+    @Post
+    @Status(HttpStatus.CREATED)
+    public Expense add(@Body @Valid Expense expense) {
+        return service.add(expense);
+    }
+
+    @Delete("/{id}")
+    @Status(HttpStatus.NO_CONTENT)
+    public void delete(Long id) {
+        service.delete(id);
+    }
+
+    @Get("/totals")
+    public List<CategoryTotal> totals() {
+        return service.totals();
+    }
+}
+----
+
+`@ExecuteOn` is the annotation from <<core-differences>>. JDBC makes the thread wait for the database, so these methods should not run on the event loop. On the class, it applies to every method, even to `currency()`, which would not need it. Nothing warns you if you forget it. The application still works, but it can get slow when many requests arrive at once.
+
+The parameter `id` has the same name as `{id}` in the path, so Micronaut connects the two by itself. In Spring, you would add `@PathVariable`.
+
+`@Valid` works like in Spring Boot. An invalid expense leads to an error 400 in both, but the answers look different. Micronaut tells the client what was wrong:
+
+[source%unbreakable,json]
+----
+{"message": "expense.amount: must be greater than 0"}
+----
+
+This is only the relevant part of the answer. Spring Boot is more careful and only writes these details to its log, unless you turn them on with `spring.web.error.include-binding-errors`. Neither is better in general: the details help the client, but they also reveal something about your application.
+
+_Learn more: https://docs.micronaut.io/5.2.x/data/[Micronaut Data documentation]_

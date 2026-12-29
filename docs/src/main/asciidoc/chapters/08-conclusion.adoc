@@ -1,17 +1,21 @@
 == Conclusion
 
-The expense tracker is finished, and the code of both versions looks very similar. The code alone should therefore not decide which framework you use. What counts is where the application will run, and who will work on it.
+To sum it up, both frameworks offer a similar development experience, but Micronaut shifts more work to compile time, resulting in faster startup and lower memory usage.
 
 === When to choose which
 
-*Micronaut* is a good choice when applications start often or memory is expensive, for example with many small services. It also suits you if you like to hear about mistakes from the compiler, such as a wrong path variable or a typo in a repository method.
+The choice depends mostly on how the application will run and what it has to do.
 
-In return, it asks for a little more attention. You have to remember annotations like `@Serdeable` and `@ExecuteOn`, and a missing bean only shows up when it is needed.
+*Micronaut* is stronger when an application starts often or runs many times in parallel. A serverless function may have to start just to answer a single request, so every second counts. With twenty small services on one server, the lower memory usage counts twenty times. According to its documentation, Micronaut was designed with such cases in mind.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-introduction[Introduction]]
 
-*Spring Boot* is the safer choice when a team already knows it, or when you depend on a library that only offers an integration for Spring. It is also more widely used, so it is easier to find answers when you are stuck. In <<startup-time-and-memory>>, Micronaut was less than two seconds faster. If your server restarts once a week, that does not matter.
+*Spring Boot* is stronger when an application is large and has many different requirements. There are official Spring projects for security, batch processing, messaging and much more, and you only add the ones you need.footnote:[Spring, https://spring.io/projects[Projects]] Such an application often runs for weeks without a restart, so a few seconds at the start hardly matter.
 
-=== What to try next
+For example, we would choose Micronaut for a small service that resizes uploaded images and is only started when needed. For an online shop with user accounts, payments and nightly reports, we would choose Spring Boot.
 
-If you want to continue with the expense tracker, try to add a filter by category. The compiler will tell you whether you got the method name right.
+=== Final words
 
-_Learn more: https://guides.micronaut.io/latest/[Micronaut Guides]_
+Micronaut is not a completely new world for someone who knows Spring Boot. Controllers, services and repositories work in a similar way, and much of what you already know can be used again. What changes is how the framework works behind the scenes, and knowing this also helps to understand Spring Boot better.
+
+The expense tracker is a small start, but it already has an API, a database, a page and tests that you can build on.
+
+_Learn more: https://docs.micronaut.io/[Micronaut documentation]; https://guides.micronaut.io/latest/[Micronaut Guides]_

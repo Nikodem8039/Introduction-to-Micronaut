@@ -1,36 +1,26 @@
 == Testing
 
-In <<storing-expenses>>, H2 rounded our amounts without telling anyone. A test can make sure that this does not happen again:
+Both frameworks can test a single class, a part of the application or the application as a whole. The difference is how they do it.
+
+* *A single class:* Dependencies are passed to the constructor, so a test can create a controller itself and give it a fake service. The framework does not have to start, which is why this works the same way in both.
+* *A part of the application:* Spring Boot offers _test slices_ for this. `@WebMvcTest`, for example, loads the controllers, but not the services.footnote:[Spring Boot documentation, https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html#testing.spring-boot-applications.spring-mvc-tests[Auto-configured Spring MVC Tests]] Micronaut has no direct counterpart. It starts the application, and you replace single beans with a fake version, using `@MockBean`. Spring can do this as well, with `@MockitoBean`.
+* *The whole application:* `@MicronautTest` starts the application with a real server. `@SpringBootTest` loads the whole application too, but only simulates the server, unless you ask for a real one.
+
+Behind this is the question of how to keep tests fast. Micronaut is designed to start quickly, so that starting the application for a test is not a problem.footnote:[Micronaut Test documentation, https://docs.micronaut.io/5.2.x/test/#test-introduction[Introduction]] Spring Boot loads only what is needed, or uses an application that is already running for several tests.footnote:[Spring Framework documentation, https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/caching.html[Context Caching]]
+
+Our expense tracker needs the last kind. In <<storing-expenses>>, H2 rounded the amounts without telling anyone. A test with a fake repository would not notice this, so our test includes the real database:
 
 [source%unbreakable,java]
 ----
-@MicronautTest
-class ExpenseControllerTest {
-    @Inject
-    @Client("/expenses") // <1>
-    HttpClient client;
-    @Inject
-    ExpenseRepository repository;
+@Test
+void keepsTheCents() {
+    Expense saved = client.toBlocking().retrieve(
+            HttpRequest.POST("/", expense("4.50")), Expense.class);
 
-    @Test
-    void keepsTheCents() {
-        Expense saved = client.toBlocking().retrieve(
-                HttpRequest.POST("/", expense("4.50")),
-                Expense.class);
-
-        BigDecimal amount = repository.findById(saved.id()) // <2>
-                .orElseThrow().amount();
-        assertEquals(new BigDecimal("4.50"), amount);
-    }
-    // ... expense(amount) creates an Expense
+    BigDecimal amount = repository.findById(saved.id())
+            .orElseThrow().amount();
+    assertEquals(new BigDecimal("4.50"), amount);
 }
 ----
-<1> Injects an HTTP client that already knows the address of the test server.
-<2> The answer still contains the amount that we sent, so we have to check what is really in the database.
 
-Without `@MappedProperty`, the test fails with `expected: <4.50> but was: <5>`. The same test for Spring Boot is in the repository.
-
-`@MicronautTest` looks like `@SpringBootTest`, but there are two differences to know about:
-
-* `@MicronautTest` starts the real server on a random port. `@SpringBootTest` only simulates the web environment, unless you ask for a real server.footnote:[Spring Boot documentation, https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html#testing.spring-boot-applications.with-mock-environment[Testing With a Mock Environment]]
-* `@MicronautTest` wraps every test in a transaction and undoes it at the end.footnote:[Micronaut Test documentation, https://docs.micronaut.io/5.2.x/test/#test-junit5TransactionSemantics[Transaction semantics]] In Spring, you would add `@Transactional` for that. This does not cover our HTTP request, which the server handles in its own transaction. The expense is still there when the next test runs.
+The test sends a request to our API and then checks what was really saved. Without `@MappedProperty`, it fails with `expected: <4.50> but was: <5>`. The whole test class is in the repository, for both frameworks.

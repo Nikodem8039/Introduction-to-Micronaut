@@ -1,9 +1,117 @@
 == The First Endpoint
 
+The project from the last chapter runs, but it cannot do anything yet. Now it gets its first endpoint, which returns a list of expenses.
+
+The code samples leave out the imports to keep them short. Your IDE can add them, but look closely when it offers more than one: for Micronaut, they start with `io.micronaut` or `jakarta`.
+
+=== The expenses
+
+All classes go next to `Application.java`. An expense is a record, and its category is an enum with the values `FOOD`, `TRANSPORT`, `LEISURE` and `OTHER`:
+
+[source%unbreakable,java]
+----
+@Serdeable
+public record Expense(
+        Long id,
+        String description,
+        BigDecimal amount,
+        Category category,
+        LocalDate date) {
+}
+----
+
+`@Serdeable` allows Micronaut to turn the record into JSON and back. You do not need anything like it in Spring Boot, where the JSON library inspects the class with reflection while the application is running. Micronaut prepares this during compilation, so it has to know in advance which classes you want to convert.footnote:[Micronaut Serialization documentation, https://docs.micronaut.io/5.2.x/serde/#serde-introduction[Introduction]]
+
+[%unbreakable]
+WARNING: If you forget `@Serdeable`, the project still compiles, but the request fails with an error 500. The log then tells you what is missing: `No serializable introspection present for type Expense`.
+
+We do not have a database yet, so the service returns two fixed expenses for now:
+
+[source%unbreakable,java]
+----
+@Singleton
+public class ExpenseService {
+
+    private final List<Expense> expenses = List.of(
+            new Expense(1L, "Groceries", new BigDecimal("23.90"),
+                    Category.FOOD, LocalDate.of(2026, 12, 1)),
+            new Expense(2L, "Train ticket", new BigDecimal("12.50"),
+                    Category.TRANSPORT, LocalDate.of(2026, 12, 3)));
+
+    public List<Expense> findAll() {
+        return expenses;
+    }
+}
+----
+
+`@Singleton` means that Micronaut creates only one object of this class and shares it with every class that needs it. A `@Service` in Spring works the same way by default, the name just does not show it.
+
 === Creating a controller
 
-=== Dependency injection
+The controller makes this list available to the outside:
+
+[source%unbreakable,java]
+----
+@Controller("/expenses")
+public class ExpenseController {
+
+    private final ExpenseService service;
+
+    public ExpenseController(ExpenseService service) {
+        this.service = service;
+    }
+
+    @Get
+    public List<Expense> findAll() {
+        return service.findAll();
+    }
+}
+----
+
+After a restart, http://localhost:8080/expenses returns both expenses as JSON, which is the default in Micronaut.
 
 === Configuration
 
-=== Annotations compared
+So far, nobody knows which currency these amounts are in. This should not be fixed in the code, so we add it to `application.properties`:
+
+[source,properties]
+----
+expenses.currency=EUR
+----
+
+To use the value, we create a record for all settings that start with `expenses`:
+
+[source%unbreakable,java]
+----
+@ConfigurationProperties("expenses")
+public record ExpenseSettings(String currency) {
+}
+----
+
+The annotation has the same name in Spring Boot. There, however, you also have to register the record, for example with `@ConfigurationPropertiesScan` on the main class.footnote:[Spring Boot documentation, https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.typesafe-configuration-properties[Type-safe Configuration Properties]] In Micronaut, it is a bean right away.
+
+We can therefore inject it like the service. Update the `ExpenseController` as follows, and leave `findAll()` as it is:
+
+[source%unbreakable,java]
+----
+private final ExpenseService service;
+private final ExpenseSettings settings;
+
+public ExpenseController(ExpenseService service,
+                         ExpenseSettings settings) {
+    this.service = service;
+    this.settings = settings;
+}
+
+@Get("/currency")
+@Produces(MediaType.TEXT_PLAIN)
+public String currency() {
+    return settings.currency();
+}
+----
+
+`@Produces` is needed because the answer is plain text and not JSON. http://localhost:8080/expenses/currency now returns `EUR`. We will need this in <<the-finished-expense-tracker>>, when we show the amounts on a page.
+
+As in Spring Boot, you can replace the value without touching the code. If you set the environment variable `EXPENSES_CURRENCY` to `USD` before you start the application, the answer is `USD`.
+
+_Learn more: https://docs.micronaut.io/5.2.x/http/[Micronaut HTTP documentation]; https://docs.micronaut.io/5.2.x/core/#core-configurationProperties[Configuration Properties]_

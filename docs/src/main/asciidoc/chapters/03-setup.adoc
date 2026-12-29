@@ -1,7 +1,75 @@
-== Setting Up the Project
+== Inside a Micronaut Project
 
-=== Creating a project with Micronaut Launch
+From the outside, a new Micronaut project looks almost like one from Spring Boot. This chapter is about the parts that work differently.
 
-=== Project structure
+=== Micronaut Launch
 
-=== Running the application
+The counterpart to Spring Initializr is called _Micronaut Launch_. For the expense tracker, open https://micronaut.io/launch and choose the settings from <<img-launch>>. If version 5.2.10 is no longer offered, take the newest one that starts with 5.
+
+[[img-launch]]
+.The settings for our project
+image::micronaut-launch.png[pdfwidth=80%]
+
+What Spring Initializr calls dependencies are _features_ here. A feature can also bring its own configuration and annotation processors.
+
+The _Diff_ button is useful even after you have created your project. It shows line by line what a feature would change in the generated files, so you can add it to an existing project by hand. We will do this with the database in <<storing-expenses>>, so leave the features empty for now.
+
+// Optional screenshot: Micronaut Launch with the features "data-jdbc" and "h2" selected and the Diff window open.
+// Save it as docs/src/main/images/launch-diff.png and remove the slashes in the next two lines.
+// .The changes that the database features would make
+// image::launch-diff.png[pdfwidth=80%]
+
+=== What is missing, and why
+
+The folders are the same as in Spring Boot, and the settings are in `application.properties` as well. The main class, however, has no annotation:
+
+[source%unbreakable,java]
+----
+public class Application {
+
+    public static void main(String[] args) {
+        Micronaut.run(Application.class, args);
+    }
+}
+----
+
+Among other things, `@SpringBootApplication` tells Spring where to start searching for components. Micronaut has nothing to search for, because the bean definitions already exist when the application starts.
+
+They come from the annotation processors, which are listed in `build.gradle.kts`:
+
+[source%unbreakable,kotlin]
+----
+annotationProcessor("io.micronaut:micronaut-http-validation")
+annotationProcessor("io.micronaut.serde:micronaut-serde-processor")
+----
+
+The one for dependency injection is not listed, because the Micronaut plugin for Gradle adds it. The second line is for JSON (see <<the-first-endpoint>>). The first one is worth a closer look.
+
+The build file also contains a plugin called `io.micronaut.aot`. It is an optional optimization for the finished application, so you can ignore it during development.
+
+=== Endpoints that are checked by the compiler
+
+In <<core-differences>>, we saw a mistake that the compiler does not find. Here is one that it does find. The name in the path does not match the parameter:
+
+[source%unbreakable,java]
+----
+@Get("/{nam}")
+public String greet(String name) {
+    return service.greet(name);
+}
+----
+
+Micronaut knows your endpoints during compilation, so `micronaut-http-validation` can compare the two.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-_route_compile_time_validation[Route Compile-Time Validation]] The build stops with this message:
+
+[source%unbreakable,text]
+----
+HelloController.java:19: error: The route declares a uri variable
+named [nam], but no corresponding method argument is present
+----
+
+With the same typo, the Spring Boot version compiles and starts as usual. You only notice it when somebody calls the endpoint and gets an error 500.
+
+[%unbreakable]
+TIP: `./gradlew run -t` restarts the application whenever you save a file, similar to the DevTools in Spring Boot.
+
+_Learn more: https://micronaut-projects.github.io/micronaut-gradle-plugin/latest/[Micronaut Gradle plugin]_

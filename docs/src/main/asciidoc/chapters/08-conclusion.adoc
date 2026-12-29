@@ -1,7 +1,17 @@
 == Conclusion
 
-=== Strengths and weaknesses
+The expense tracker is finished, and the code of both versions looks very similar. The code alone should therefore not decide which framework you use. What counts is where the application will run, and who will work on it.
 
 === When to choose which
 
-=== Further resources
+*Micronaut* is a good choice when applications start often or memory is expensive, for example with many small services. It also suits you if you like to hear about mistakes from the compiler, such as a wrong path variable or a typo in a repository method.
+
+In return, it asks for a little more attention. You have to remember annotations like `@Serdeable` and `@ExecuteOn`, and a missing bean only shows up when it is needed.
+
+*Spring Boot* is the safer choice when a team already knows it, or when you depend on a library that only offers an integration for Spring. It is also more widely used, so it is easier to find answers when you are stuck. In <<startup-time-and-memory>>, Micronaut was less than two seconds faster. If your server restarts once a week, that does not matter.
+
+=== What to try next
+
+If you want to continue with the expense tracker, try to add a filter by category. The compiler will tell you whether you got the method name right.
+
+_Learn more: https://guides.micronaut.io/latest/[Micronaut Guides]_

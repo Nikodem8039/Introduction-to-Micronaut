@@ -1,5 +1,20 @@
 == The Finished Expense Tracker
 
-=== Serving a web page
+The API is complete, but nobody wants to enter expenses as JSON. A single HTML page with a bit of JavaScript is enough for our purpose. It is not specific to Micronaut, so copy `index.html` from the repository to the folder `src/main/resources/public`.
 
-=== Trying it out
+Spring Boot serves files from certain folders, such as `static` and `public`, without being asked. Micronaut only does what you configure, so we have to name the folder in `application.properties`:footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-staticResources[Serving Static Resources]]
+
+[source,properties]
+----
+micronaut.router.static-resources.page.paths=classpath:public
+----
+
+The word `page` is a name that you can choose freely. After a restart, the expense tracker is available at http://localhost:8080:
+
+[[img-app]]
+.The finished expense tracker
+image::expense-tracker.png[pdfwidth=70%]
+
+The page only uses the endpoints that we wrote ourselves. It loads the currency from `/expenses/currency`, and after every change it asks for the list and the totals again.
+
+The Spring Boot version in the repository uses exactly the same page. For the browser, there is no difference between the two.

@@ -24,4 +24,6 @@ include::chapters/06-web-page.adoc[]
 
 include::chapters/07-testing.adoc[]
 
-include::chapters/08-conclusion.adoc[]
+include::chapters/08-microservices.adoc[]
+
+include::chapters/09-conclusion.adoc[]

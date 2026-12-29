@@ -1,0 +1,62 @@
+== Micronaut and Microservices
+
+So far, Micronaut looked like another way to build the same application. But Micronaut was also designed with microservices and cloud applications in mind.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-cloud[Cloud Native Features]]
+
+=== What are microservices?
+
+Our expense tracker is a single application with a single database. With _microservices_, a system is split into several small applications instead. Each one has its own task, runs separately and talks to the others over the network.
+
+This is how our expense tracker could look if it kept growing:
+
+.The expense tracker as one application and as microservices
+image::microservices.svg[pdfwidth=100%]
+
+The _gateway_ receives all requests and passes them on to the right service. The statistics service has no database of its own. It asks the other two for the expenses and the exchange rates.
+
+The advantage is that every service can be changed, restarted and scaled without the others. If the statistics are slow, you can start a second instance of only this service. The price is more complexity, because there are more parts to run and every call over the network can fail. For an application as small as ours, it would not be worth it.
+
+=== Why Micronaut fits well
+
+In the diagram, one application has become four: the gateway and the three services. Everything that a framework needs for itself is now needed four times, so the differences from <<core-differences>> matter more:
+
+* *Memory:* In <<startup-time-and-memory>>, Micronaut needed about 50 MB less than Spring Boot. For one application, this is hardly important. For four services it is about 200 MB, and for twenty it is about 1 GB.
+* *Startup:* When there is more traffic, new instances are started, and they only help once they are ready. Some services are even stopped completely while nobody uses them.
+* *Threads:* A gateway mostly waits for the answers of other services. With an event loop, a few threads are enough for many open requests, as long as the code does not block them.
+
+Spring Boot is used for microservices as well, often together with the projects of _Spring Cloud_.footnote:[Spring, https://spring.io/projects/spring-cloud[Spring Cloud]] Both frameworks can do the job, but with Micronaut, each additional service costs less memory and starts faster.
+
+=== How services call each other
+
+In a single application, one class simply calls a method of another. Between microservices, the same call becomes an HTTP request. As this happens all the time, both frameworks can hide the request behind an interface, so that it looks like a normal method call again.
+
+This is how the statistics service could ask for an exchange rate. In Spring Boot, the interface also has to be registered with `@ImportHttpServices`:
+
+[%unbreakable,cols="a,a",options="header",frame=none,grid=none]
+|===
+|Micronaut |Spring Boot
+
+|
+[source%autofit,java]
+----
+@Client("rates")
+public interface RateClient {
+
+    @Get("/rates/{currency}")
+    BigDecimal rate(String currency);
+
+}
+----
+|
+[source%autofit,java]
+----
+@HttpExchange
+public interface RateClient {
+
+    @GetExchange("/rates/{currency}")
+    BigDecimal rate(@PathVariable
+            String currency);
+}
+----
+|===
+
+As with the repository in <<storing-expenses>>, Micronaut generates the class behind it during compilation, whilst Spring creates a proxy at runtime. With a typo in `{currency}`, the Micronaut build fails. The Spring Boot version starts, and the mistake only shows up when the call is made: in a test or, at worst, in production.

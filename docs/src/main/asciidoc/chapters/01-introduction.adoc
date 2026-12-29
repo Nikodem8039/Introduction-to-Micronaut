@@ -16,7 +16,7 @@ You can build many kinds of applications with it, from command-line tools to mic
 For that, it provides most of what we need:
 
 * *Dependency injection*, so your classes do not have to create the objects they depend on
-* An *HTTP server and client*. The server runs inside of your application and uses Netty by default, whilst Spring Boot normally comes with Tomcat
+* An *HTTP server and client*. The server runs inside your application and uses Netty by default, whilst Spring Boot normally comes with Tomcat
 * *Configuration* through files, environment variables and more
 * *Data access* through Micronaut Data, which prepares database queries while your code is being compiled
 * *Testing support*, which can start the whole application for a test

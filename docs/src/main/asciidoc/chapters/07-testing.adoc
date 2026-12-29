@@ -8,7 +8,7 @@ Both frameworks can test a single class, a part of the application or the applic
 
 Behind this is the question of how to keep tests fast. Micronaut is designed to start quickly, so that starting the application for a test is not a problem.footnote:[Micronaut Test documentation, https://docs.micronaut.io/5.2.x/test/#test-introduction[Introduction]] Spring Boot loads only what is needed, or uses an application that is already running for several tests.footnote:[Spring Framework documentation, https://docs.spring.io/spring-framework/reference/testing/testcontext-framework/ctx-management/caching.html[Context Caching]]
 
-Our expense tracker needs the last kind. In <<storing-expenses>>, H2 rounded the amounts without telling anyone. A test with a fake repository would not notice this, so our test includes the real database:
+Our expense tracker needs a test of the whole application. In <<storing-expenses>>, H2 rounded the amounts without telling anyone. A test with a fake repository would not notice this, so our test includes the real database:
 
 [source%unbreakable,java]
 ----

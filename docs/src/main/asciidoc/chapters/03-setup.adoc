@@ -12,16 +12,27 @@ image::micronaut-launch.png[pdfwidth=80%]
 
 What Spring Initializr calls dependencies are _features_ here. A feature can also bring its own configuration and annotation processors.
 
-The _Diff_ button is useful even after you have created your project. It shows line by line what a feature would change in the generated files, so you can add it to an existing project by hand. We will do this with the database in <<storing-expenses>>, so leave the features empty for now.
+The _Diff_ button is useful even after you have created your project. It shows line by line what a feature would change in the generated files, so you can add it to an existing project by hand. We will do this with the database in <<storing-expenses>>, so leave the features empty for now. _Generate Project_ then downloads the project as a zip file.
 
 // Optional screenshot: Micronaut Launch with the features "data-jdbc" and "h2" selected and the Diff window open.
 // Save it as docs/src/main/images/launch-diff.png and remove the slashes in the next two lines.
 // .The changes that the database features would make
 // image::launch-diff.png[pdfwidth=80%]
 
-=== What is missing, and why
+=== Project structure
 
-The folders are the same as in Spring Boot, and the settings are in `application.properties` as well. The main class, however, has no annotation:
+The folders are the same as in Spring Boot. These are the parts that matter for this guide:
+
+[source%unbreakable,text]
+----
+Micronaut-Introduction-Demo/
+  build.gradle.kts              dependencies and plugins
+  src/main/java/com/example/    our code, starts at Application.java
+  src/main/resources/           settings in application.properties
+  src/test/java/com/example/    tests
+----
+
+One difference is in `Application.java`. The main class has no annotation:
 
 [source%unbreakable,java]
 ----
@@ -43,33 +54,21 @@ annotationProcessor("io.micronaut:micronaut-http-validation")
 annotationProcessor("io.micronaut.serde:micronaut-serde-processor")
 ----
 
-The one for dependency injection is not listed, because the Micronaut plugin for Gradle adds it. The second line is for JSON (see <<the-first-endpoint>>). The first one is worth a closer look.
+The one for dependency injection is not listed, because the Micronaut plugin for Gradle adds it. The second line is for JSON (see <<the-first-endpoint>>). The first one checks your endpoints, which will be useful in <<storing-expenses>>.
 
 The build file also contains a plugin called `io.micronaut.aot`. It is an optional optimization for the finished application, so you can ignore it during development.
 
-=== Endpoints that are checked by the compiler
+=== The first start
 
-In <<core-differences>>, we saw a mistake that the compiler does not find. Here is one that it does find. The name in the path does not match the parameter:
-
-[source%unbreakable,java]
-----
-@Get("/{nam}")
-public String greet(String name) {
-    return service.greet(name);
-}
-----
-
-Micronaut knows your endpoints during compilation, so `micronaut-http-validation` can compare the two.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-_route_compile_time_validation[Route Compile-Time Validation]] The build stops with this message:
+Open a terminal in the project folder and start the application:
 
 [source%unbreakable,text]
 ----
-HelloController.java:19: error: The route declares a uri variable
-named [nam], but no corresponding method argument is present
+./gradlew run -t
 ----
 
-With the same typo, the Spring Boot version compiles and starts as usual. You only notice it when somebody calls the endpoint and gets an error 500.
+On Windows, use `.\gradlew run -t`. When the log says `Server Running`, open http://localhost:8080. You will see an error 404, which is correct, because the project does not have any endpoints yet.
 
-[%unbreakable]
-TIP: `./gradlew run -t` restarts the application whenever you save a file, similar to the DevTools in Spring Boot.
+The `-t` tells Gradle to keep watching your files. When you save a change, the application restarts by itself, similar to the DevTools in Spring Boot, so you can leave it running for the next chapters. Only after a change to `build.gradle.kts`, stop it with kbd:[Ctrl+C] and start it again.
 
 _Learn more: https://micronaut-projects.github.io/micronaut-gradle-plugin/latest/[Micronaut Gradle plugin]_

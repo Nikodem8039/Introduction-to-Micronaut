@@ -114,6 +114,16 @@ public class ExpenseController {
 
 The parameter `id` has the same name as `{id}` in the path, so Micronaut connects the two by itself. In Spring, you would add `@PathVariable`.
 
+Micronaut knows your endpoints during compilation, so it can also check that the names match.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-_route_compile_time_validation[Route Compile-Time Validation]] With a typo like `@Delete("/{di}")`, the build fails:
+
+[source%unbreakable,text]
+----
+error: The route declares a uri variable named [di],
+but no corresponding method argument is present
+----
+
+With the same typo, the Spring Boot version compiles and starts as usual. You only notice it when somebody tries to delete an expense and gets an error 500.
+
 `@Valid` works like in Spring Boot. An invalid expense leads to an error 400 in both, but the answers look different. Micronaut tells the client what was wrong:
 
 [source%unbreakable,json]

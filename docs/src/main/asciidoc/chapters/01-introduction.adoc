@@ -36,7 +36,7 @@ So why bother with it at all? The answer lies in how and when the framework hand
 When a Spring Boot application starts, it processes its configuration, discovers components and works out how everything fits together. 
 Micronaut does much of this earlier during compilation: It generates additional classes containing this information, reducing the need for runtime reflection.
 
-According to the Micronaut documentation, this results in faster startup times and lower memory usage.
+According to the https://docs.micronaut.io/[Micronaut documentation], this results in faster startup times and lower memory usage.
 We will put these particular claims to the test in <<core-differences>>.
 
 === What we will build
@@ -63,5 +63,3 @@ You should know Java and have built at least one small REST API with Spring Boot
 * a browser and a terminal
 
 You do not have to install Gradle or a database, the project takes care of both.
-
-_Learn more: https://docs.micronaut.io/[Micronaut documentation]_

@@ -171,5 +171,3 @@ With the same typo, the Spring Boot version compiles and starts as usual. You on
 ----
 
 This is only the relevant part of the answer. Spring Boot is more careful and only writes these details to its log, unless you turn them on with `spring.web.error.include-binding-errors`. Neither is better in general: the details help the client, but they also reveal something about your application.
-
-_Learn more: https://docs.micronaut.io/5.2.x/data/[Micronaut Data documentation]_

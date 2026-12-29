@@ -31,7 +31,7 @@ public record Expense(
 
 We do not have a database yet, so the service returns two fixed expenses for now:
 
-[source%unbreakable,java]
+[source,java]
 ----
 @Singleton
 public class ExpenseService {
@@ -52,16 +52,22 @@ public class ExpenseService {
 
 === Creating a controller
 
-The controller makes this list available to the outside:
+The controller makes this list available to the outside. Only the annotations differ between the two frameworks:
 
-[source%unbreakable,java]
+[%unbreakable,cols="a,a",options="header",frame=none,grid=none]
+|===
+|Micronaut |Spring Boot
+
+|
+[source%autofit,java]
 ----
 @Controller("/expenses")
 public class ExpenseController {
 
     private final ExpenseService service;
 
-    public ExpenseController(ExpenseService service) {
+    public ExpenseController(
+            ExpenseService service) {
         this.service = service;
     }
 
@@ -71,8 +77,28 @@ public class ExpenseController {
     }
 }
 ----
+|
+[source%autofit,java]
+----
+@RestController
+@RequestMapping("/expenses")
+public class ExpenseController {
+    private final ExpenseService service;
 
-After a restart, http://localhost:8080/expenses returns both expenses as JSON, which is the default in Micronaut. In Spring Boot, `@Get` would be `@GetMapping`.
+    public ExpenseController(
+            ExpenseService service) {
+        this.service = service;
+    }
+
+    @GetMapping
+    public List<Expense> findAll() {
+        return service.findAll();
+    }
+}
+----
+|===
+
+After a restart, http://localhost:8080/expenses returns both expenses as JSON, which is the default in Micronaut.
 
 === Configuration
 
@@ -117,5 +143,3 @@ public String currency() {
 `@Produces` is needed because the answer is plain text and not JSON. Spring Boot does this by itself when a method returns a `String`. http://localhost:8080/expenses/currency now returns `EUR`. We will need this in <<the-finished-expense-tracker>>, when we show the amounts on a page.
 
 As in Spring Boot, you can replace the value without touching the code. If you set the environment variable `EXPENSES_CURRENCY` to `USD` before you start the application, the answer is `USD`.
-
-_Learn more: https://docs.micronaut.io/5.2.x/http/[Micronaut HTTP documentation]; https://docs.micronaut.io/5.2.x/core/#core-configurationProperties[Configuration Properties]_

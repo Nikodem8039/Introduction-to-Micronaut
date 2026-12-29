@@ -71,5 +71,3 @@ Open a terminal in the project folder and start the application:
 On Windows, use `.\gradlew run -t`. When the log says `Server Running`, open http://localhost:8080. You will see an error 404, which is correct, because the project does not have any endpoints yet.
 
 The `-t` tells Gradle to keep watching your files. When you save a change, the application restarts by itself, similar to the DevTools in Spring Boot, so you can leave it running for the next chapters. Only after a change to `build.gradle.kts`, stop it with kbd:[Ctrl+C] and start it again.
-
-_Learn more: https://micronaut-projects.github.io/micronaut-gradle-plugin/latest/[Micronaut Gradle plugin]_

@@ -44,7 +44,7 @@ When the application starts, they only have to be loaded and are then used to cr
 image::compile-vs-startup.svg[pdfwidth=100%]
 
 [%unbreakable]
-NOTE: Spring Boot also supports _ahead-of-time (AOT) processing_, which moves part of this work to build time.
+NOTE: Spring Boot also supports _ahead-of-time (AOT) processing_, which moves part of this work to build time.footnote:[Spring Boot documentation, https://docs.spring.io/spring-boot/reference/packaging/aot.html[Ahead-of-Time Processing With the JVM]]
 You have to enable it separately though, whilst Micronaut always works this way.
 
 === Reflection and annotation processing
@@ -54,7 +54,7 @@ Two terms come up again and again when people compare these frameworks:
 Reflection:: A running Java program inspects its own classes, for example to find out which annotations or constructors they have. This is flexible, but it can cost time and memory while the application is running.
 Annotation processing:: The Java compiler calls a plugin that reads the annotations in your code and can generate new classes from them. This costs time as well, but only when you compile.
 
-Spring relies mostly on the first one, Micronaut on the second.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-how[How Does it Work?]]
+Spring relies mostly on the first one, Micronaut on the second.
 You can even see the result. After compiling the two classes from above, the build folder of the Micronaut project contains more than we wrote:
 
 [source%unbreakable,text]
@@ -77,7 +77,7 @@ Compile-time does not mean that the compiler finds every mistake.
 When `@Singleton` is removed from the `GreetingService`, the Micronaut project still compiles and starts without complaining, and only the first request fails with an error 500.
 Spring Boot refuses to start with a clear message if `@Service` is missing.
 
-The reason is that Micronaut creates singletons only when they are needed, so the missing bean is not noticed until the controller is created.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-eagerInit[Eager Initialization of Singletons]]
+The reason is that Micronaut creates singletons only when they are needed, so the missing bean is not noticed until the controller is created.
 If you would rather find out at startup, you can call `eagerInitSingletons(true)` where the application is started in the `main` method.
 
 === Startup time and memory
@@ -145,5 +145,3 @@ Micronaut with @ExecuteOn    virtual-executor-...
 ----
 
 Our `HelloController` never waits, but this becomes important with the database in <<storing-expenses>>.
-
-_Learn more: https://docs.micronaut.io/5.2.x/core/[Micronaut documentation]; https://docs.spring.io/spring-boot/reference/packaging/aot.html[Ahead-of-time processing in Spring Boot]_

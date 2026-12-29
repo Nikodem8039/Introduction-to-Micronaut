@@ -50,7 +50,7 @@ When we are done, it will be able to:
 * reject invalid input, such as a negative amount
 * show everything on a simple web page
 
-The app grows with each chapter. Whenever something works differently in Spring Boot, you will see both versions next to each other.
+The app grows with each chapter. Whenever something works differently in Spring Boot, the guide points it out.
 
 The code for both versions is at https://github.com/Nikodem8039/Introduction-to-Micronaut
 

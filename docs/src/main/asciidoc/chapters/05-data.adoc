@@ -4,7 +4,7 @@ Our two expenses are still fixed in the code. In this chapter they move to a dat
 
 === Adding the database
 
-We use Micronaut Data JDBC, which feels similar to Spring Data, and H2, a database that runs inside our application. To see what this needs, use the _Diff_ button from <<inside-a-micronaut-project>> with the features `data-jdbc`, `h2` and `validation`, and copy the new dependencies to `build.gradle.kts`.
+We use Micronaut Data JDBC, which feels similar to Spring Data, and H2, a database that runs inside our application. Use the _Diff_ button from <<inside-a-micronaut-project>> with the features `data-jdbc`, `h2` and `validation`, and copy the new dependencies to `build.gradle.kts`.
 
 Two of them are annotation processors, one for the database and one for validation. In `application.properties`, we describe the connection:
 
@@ -17,7 +17,7 @@ datasources.default.dialect=H2
 datasources.default.schema-generate=CREATE_DROP
 ----
 
-The last line lets Micronaut create the table from our record. This is handy for a small project, but the data is gone after every restart. For a real application, you would use a tool like Flyway.
+The last line lets Micronaut create the table from our record. Spring Data JDBC does not do this, so our Spring Boot version uses a `schema.sql` file. The setting is handy for a small project, but the data is gone after every restart. For a real application, you would use a tool like Flyway.
 
 The `Expense` gets annotations for the table and for validation:
 
@@ -41,7 +41,7 @@ WARNING: Do not leave out `@MappedProperty`. Without it, the generated column ha
 
 === A repository without runtime proxies
 
-As in Spring Data, we only write an interface:
+As in Spring Data, we only write an interface. There, however, the first method has to be called `findAllByOrderByDateDesc`, with an additional `By`:
 
 [source%unbreakable,java]
 ----
@@ -123,7 +123,7 @@ public class ExpenseService {
 
 Most methods only pass the call on, but `add()` creates a new `Expense` without an `id`. As in Spring Data, `save()` would otherwise update an existing expense if the request contains its `id`.
 
-The controller gets three new endpoints:
+The controller gets three new endpoints. In Spring, `@Body` is called `@RequestBody`, and `@Status` is called `@ResponseStatus`:
 
 [source,java]
 ----

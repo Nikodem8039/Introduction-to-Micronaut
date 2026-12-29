@@ -72,7 +72,7 @@ public class ExpenseController {
 }
 ----
 
-After a restart, http://localhost:8080/expenses returns both expenses as JSON, which is the default in Micronaut.
+After a restart, http://localhost:8080/expenses returns both expenses as JSON, which is the default in Micronaut. In Spring Boot, `@Get` would be `@GetMapping`.
 
 === Configuration
 
@@ -114,7 +114,7 @@ public String currency() {
 }
 ----
 
-`@Produces` is needed because the answer is plain text and not JSON. http://localhost:8080/expenses/currency now returns `EUR`. We will need this in <<the-finished-expense-tracker>>, when we show the amounts on a page.
+`@Produces` is needed because the answer is plain text and not JSON. Spring Boot does this by itself when a method returns a `String`. http://localhost:8080/expenses/currency now returns `EUR`. We will need this in <<the-finished-expense-tracker>>, when we show the amounts on a page.
 
 As in Spring Boot, you can replace the value without touching the code. If you set the environment variable `EXPENSES_CURRENCY` to `USD` before you start the application, the answer is `USD`.
 

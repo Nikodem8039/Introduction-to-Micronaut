@@ -1,5 +1,36 @@
 == Testing
 
-=== Testing with @MicronautTest
+In <<storing-expenses>>, H2 rounded our amounts without telling anyone. A test can make sure that this does not happen again:
 
-=== Comparison with @SpringBootTest
+[source%unbreakable,java]
+----
+@MicronautTest
+class ExpenseControllerTest {
+    @Inject
+    @Client("/expenses") // <1>
+    HttpClient client;
+    @Inject
+    ExpenseRepository repository;
+
+    @Test
+    void keepsTheCents() {
+        Expense saved = client.toBlocking().retrieve(
+                HttpRequest.POST("/", expense("4.50")),
+                Expense.class);
+
+        BigDecimal amount = repository.findById(saved.id()) // <2>
+                .orElseThrow().amount();
+        assertEquals(new BigDecimal("4.50"), amount);
+    }
+    // ... expense(amount) creates an Expense
+}
+----
+<1> Injects an HTTP client that already knows the address of the test server.
+<2> The answer still contains the amount that we sent, so we have to check what is really in the database.
+
+Without `@MappedProperty`, the test fails with `expected: <4.50> but was: <5>`. The same test for Spring Boot is in the repository.
+
+`@MicronautTest` looks like `@SpringBootTest`, but there are two differences to know about:
+
+* `@MicronautTest` starts the real server on a random port. `@SpringBootTest` only simulates the web environment, unless you ask for a real server.footnote:[Spring Boot documentation, https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html#testing.spring-boot-applications.with-mock-environment[Testing With a Mock Environment]]
+* `@MicronautTest` wraps every test in a transaction and undoes it at the end.footnote:[Micronaut Test documentation, https://docs.micronaut.io/5.2.x/test/#test-junit5TransactionSemantics[Transaction semantics]] In Spring, you would add `@Transactional` for that. This does not cover our HTTP request, which the server handles in its own transaction. The expense is still there when the next test runs.

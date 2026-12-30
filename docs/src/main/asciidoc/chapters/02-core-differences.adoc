@@ -33,7 +33,7 @@ public class HelloController {
 What differs is the moment at which the framework finds out that `HelloController` needs a `GreetingService`.
 
 Spring Boot does this when the application starts.
-By default, it scans the classpath for annotated components and registers a _bean definition_ for each one, which describes how to create the bean and what it needs.footnote:[Spring Framework documentation, https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html[Classpath Scanning and Managed Components]]
+By default, it scans the classpath for annotated components and registers a _bean definition_ for each one, which describes how to create the bean and what it needs.
 This happens again on every single start, even though your classes may not have changed in the meantime.
 
 Micronaut does much of this earlier, while your code is compiled.
@@ -118,12 +118,12 @@ NOTE: This is not a production-level application, and it was only tested on one 
 
 === Threads and blocking code
 
-By default, Spring Boot (with Spring MVC) uses Tomcat and Micronaut uses Netty.
+When a request arrives, a _thread_ runs your code for it. A thread is like a worker inside the program: it does one thing at a time. By default, Spring Boot (with Spring MVC) uses Tomcat and Micronaut uses Netty, and the two divide the work differently:
 
-Tomcat:: Every request gets its own thread from a pool, with up to 200 threads by default. If your code has to wait for the database, only this one thread waits. Spring Boot can also use virtual threads here, but you have to turn them on with `spring.threads.virtual.enabled`.
-Netty:: A small number of _event loop_ threads share all requests. By default, Micronaut runs your controller methods directly on them. This saves threads, but a method that waits for the database also holds up the other requests on the same thread.
+Tomcat:: Every request gets its own thread, with up to 200 of them by default. If your code has to wait for the database, only this one thread waits with it. Spring Boot can also use virtual threads here, but you have to turn them on with `spring.threads.virtual.enabled`.
+Netty:: A small number of _event loop_ threads share all requests. Instead of waiting for an answer, such a thread takes care of other requests and comes back when the answer has arrived. With many requests at once, this saves memory, as even a waiting thread needs some.
 
-In Micronaut, code that has to wait should therefore run on a different thread:footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-reactiveServer[Reactive HTTP Request Processing]]
+By default, Micronaut runs your controller methods directly on the event loop. A method that waits for the database _blocks_ its thread, and the other requests on this thread have to wait as well. Such a method should therefore run on a different one:footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-reactiveServer[Reactive HTTP Request Processing]]
 
 [source%unbreakable,java]
 ----
@@ -133,9 +133,9 @@ public String greet(String name) {
     return service.greet(name);
 }
 ----
-<1> Runs the method on a separate thread, on Java 25 a virtual one. The event loop stays free.
+<1> Runs the method on a separate thread, on Java 25 a virtual one by default. The event loop stays free.
 
-Printing `Thread.currentThread().getName()` in the method shows, for example:
+Printing `Thread.currentThread().getName()` shows which thread did the work:
 
 [source%unbreakable,text]
 ----

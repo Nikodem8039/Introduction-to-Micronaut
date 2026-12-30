@@ -1,20 +1,20 @@
 == The Finished Expense Tracker
 
-The API is complete, but nobody wants to enter expenses as JSON. A single HTML page with a bit of JavaScript is enough for our purpose. It is not specific to Micronaut, so copy `index.html` from the repository to the folder `src/main/resources/public`.
+The API is complete, but interacting with it through JSON isn't particularly convenient. Let's add a small web interface using HTML and JavaScript. Since it doesn't depend on Micronaut, we can simply copy `index.html` from the repository into `src/main/resources/public`.
 
-Spring Boot serves files from certain folders, such as `static` and `public`, without being asked. Micronaut only does what you configure, so we have to name the folder in `application.properties`:footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-staticResources[Serving Static Resources]]
+Spring Boot serves files from certain folders, such as `static` and `public`, automatically. Micronaut requires us to configure this explicitly, so we need to specify the folder in `application.properties`:footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-staticResources[Serving Static Resources]]
 
 [source,properties]
 ----
 micronaut.router.static-resources.page.paths=classpath:public
 ----
 
-The word `page` is a name that you can choose freely. After a restart, the expense tracker is available at http://localhost:8080:
+The `page` part is simply a name for this configuration and can be chosen freely. After restarting the application, the expense tracker is available at http://localhost:8080:
 
 [[img-app]]
 .The finished expense tracker
 image::expense-tracker.png[pdfwidth=70%]
 
-The page only uses the endpoints that we wrote ourselves. It loads the currency from `/expenses/currency`, and after every change it asks for the list and the totals again.
+The page only uses the endpoints we implemented. It loads the currency from `/expenses/currency` and fetches the updated list and totals after every change.
 
-The Spring Boot version in the repository uses exactly the same page. For the browser, there is no difference between the two.
+The Spring Boot version in the repository uses the same page. From the browser's perspective, both implementations behave identically.

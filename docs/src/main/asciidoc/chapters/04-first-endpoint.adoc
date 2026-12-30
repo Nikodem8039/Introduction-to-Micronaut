@@ -2,7 +2,7 @@
 
 The project from the last chapter runs, but it cannot do anything yet. Now it gets its first endpoint, which returns a list of expenses.
 
-The code samples leave out the imports to keep them short. Your IDE can add them, but look closely when it offers more than one: for Micronaut, they start with `io.micronaut` or `jakarta`.
+The code samples leave out the imports to keep them short. Your IDE can add them, but look closely when it offers more than one: for Micronaut, they start with either `io.micronaut` or `jakarta`.
 
 === The expenses
 
@@ -142,4 +142,3 @@ public String currency() {
 
 `@Produces` is needed because the answer is plain text and not JSON. Spring Boot does this by itself when a method returns a `String`. http://localhost:8080/expenses/currency now returns `EUR`. We will need this in <<the-finished-expense-tracker>>, when we show the amounts on a page.
 
-As in Spring Boot, you can replace the value without touching the code. If you set the environment variable `EXPENSES_CURRENCY` to `USD` before you start the application, the answer is `USD`.

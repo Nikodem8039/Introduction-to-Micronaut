@@ -1,6 +1,7 @@
 == Micronaut and Microservices
 
-So far, Micronaut looked like another way to build the same application. But Micronaut was also designed with microservices and cloud applications in mind.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-cloud[Cloud Native Features]]
+So far in our guide, Micronaut looked like another way to build the same application. But Micronaut was also designed with microservices and cloud applications in mind.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-cloud[Cloud Native Features]]
+Before wrapping up, let's take a brief look at what this means for building microservices.
 
 === What are microservices?
 

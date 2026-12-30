@@ -6,16 +6,16 @@ To sum it up, both frameworks offer a similar development experience, but Micron
 
 The choice depends mostly on how the application will run and what it has to do.
 
-*Micronaut* is stronger when an application starts often or runs many times in parallel. A serverless function may have to start just to answer a single request, so every second counts. With twenty small services on one server, the lower memory usage counts twenty times. According to its documentation, Micronaut was designed with such cases in mind.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-introduction[Introduction]]
+*Micronaut* is particularly suitable for applications that start frequently or run many instances in parallel. Serverless functions and microservices benefit from its fast startup and lower memory footprint.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/core/#core-introduction[Introduction]]
 
-*Spring Boot* is stronger when an application is large and has many different requirements. There are official Spring projects for security, batch processing, messaging and much more, and you only add the ones you need.footnote:[Spring, https://spring.io/projects[Projects]] Such an application often runs for weeks without a restart, so a few seconds at the start hardly matter.
+*Spring Boot* is a strong choice for larger applications with diverse requirements. Its ecosystem offers dedicated projects for security, batch processing, messaging and much more.footnote:[Spring, https://spring.io/projects[Projects]]
 
-For example, we would choose Micronaut for a small service that resizes uploaded images and is only started when needed. For an online shop with user accounts, payments and nightly reports, we would choose Spring Boot.
+For example, we might choose Micronaut for a small image-processing service that only starts when needed, and Spring Boot for an online shop with accounts, payments and background jobs.
 
 === Final words
 
-Micronaut is not a completely new world for someone who knows Spring Boot. Controllers, services and repositories work in a similar way, and much of what you already know can be used again. What changes is how the framework works behind the scenes, and knowing this also helps to understand Spring Boot better.
+If you already know Spring Boot, getting started with Micronaut isn't difficult. Controllers, services and repositories work in similar ways, and much of your existing knowledge carries over.
 
-The expense tracker is a small start, but it already has an API, a database, a page and tests that you can build on.
+The expense tracker is a starting point that you can extend and build on.
 
 _Learn more: https://docs.micronaut.io/[Micronaut documentation]; https://guides.micronaut.io/latest/[Micronaut Guides]_

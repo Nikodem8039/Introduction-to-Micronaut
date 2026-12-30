@@ -2,7 +2,7 @@
 
 If you write web applications in Java, you have most likely used Spring Boot in the past.
 However, the Java ecosystem offers several other frameworks worth exploring. 
-One of them is Micronaut, which provides a familiar development experience while taking a different approach under the hood. 
+One of these frameworks is Micronaut, which provides a familiar development experience while taking a different approach under the hood. 
 This guide explores its features, architecture and key differences compared to the Spring Boot framework.
 
 === What is Micronaut?
@@ -12,7 +12,8 @@ It was created by developers who had previously worked on the Grails framework, 
 You can use it with Java, Kotlin and Groovy, among other languages.
 
 As a framework, Micronaut is very flexible. 
-You can build many kinds of applications with it, from command-line tools to microservices, but in this guide we use it for a web application. 
+You can build many kinds of applications with it, ranging from command-line tools to microservices. 
+In this particular guide, however, we will use it for a web application. 
 For that, it provides most of what we need:
 
 * *Dependency injection*, so your classes do not have to create the objects they depend on
@@ -27,8 +28,8 @@ We will not need this here, but it is good to know that it exists.
 
 === Why look at it if you know Spring Boot?
 
-Much of Micronaut will feel familiar to you. 
-Its creators took inspiration from Spring, Spring Boot and Grails, with the goal of making it easy to learn for developers coming from other Java frameworks. 
+Much of Micronaut will feel familiar to you coming from Spring Boot. 
+Its creators took direct inspiration from Spring, Spring Boot and Grails, with the goal of making it easy to learn for developers coming from other Java frameworks. 
 You will write controllers, services and repositories just like before, often using annotations with nearly identical names.
 
 So why bother with it at all? The answer lies in how and when the framework handles things behind the scenes.
@@ -42,15 +43,14 @@ We will put these particular claims to the test in <<core-differences>>.
 === What we will build
 
 But reading about a framework only gets you so far, so we will build a small *expense tracker* together as the guide goes on.
-You enter what you spent your money on, and the app shows you where it all went. 
-When we are done, it will be able to:
+When we are done, our expense tracker will be able to:
 
 * add, list and delete expenses
 * add up how much you spent per category, for example on food or transport
 * reject invalid input, such as a negative amount
 * show everything on a simple web page
 
-The app grows with each chapter. Whenever something works differently in Spring Boot, the guide points it out.
+Note: The app grows step by step, and important differences to Spring Boot are pointed out along the way.
 
 The code for both versions is at https://github.com/Nikodem8039/Introduction-to-Micronaut
 

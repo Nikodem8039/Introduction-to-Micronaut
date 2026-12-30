@@ -1,11 +1,11 @@
 == Core Differences
-On the surface, Micronaut and Spring Boot are hard to tell apart.
+On the surface, Micronaut and Spring Boot may be hard to tell apart.
 Their internal differences, however, can have a noticeable impact on how applications behave.
 
 === Compile-time and runtime dependency injection
 
 In both frameworks you mark a class as a _bean_, and the framework creates it and passes it to whoever needs it.
-The code for this is almost the same:
+The code is almost the same (just an example, not part of our app):
 
 [source%unbreakable,java]
 ----
@@ -34,13 +34,13 @@ What differs is the moment at which the framework finds out that `HelloControlle
 
 Spring Boot does this when the application starts.
 By default, it scans the classpath for annotated components and registers a _bean definition_ for each one, which describes how to create the bean and what it needs.footnote:[Spring Framework documentation, https://docs.spring.io/spring-framework/reference/core/beans/classpath-scanning.html[Classpath Scanning and Managed Components]]
-This happens again on every single start, even though your classes have not changed in the meantime.
+This happens again on every single start, even though your classes may not have changed in the meantime.
 
-Micronaut does much of this earlier, while your code is being compiled.
+Micronaut does much of this earlier, while your code is compiled.
 It generates additional classes that contain the bean definitions (they implement the `BeanDefinition` interface).
 When the application starts, they only have to be loaded and are then used to create the beans.
 
-.Where the work happens.
+.Where the work happens.  
 image::compile-vs-startup.svg[pdfwidth=100%]
 
 [%unbreakable]
@@ -55,7 +55,7 @@ Reflection:: A running Java program inspects its own classes, for example to fin
 Annotation processing:: The Java compiler calls a plugin that reads the annotations in your code and can generate new classes from them. This costs time as well, but only when you compile.
 
 Spring relies mostly on the first one, Micronaut on the second.
-You can even see the result. After compiling the two classes from above, the build folder of the Micronaut project contains more than we wrote:
+This difference becomes apparent after compilation. Micronaut's build folder contains more than we wrote:
 
 [source%unbreakable,text]
 ----

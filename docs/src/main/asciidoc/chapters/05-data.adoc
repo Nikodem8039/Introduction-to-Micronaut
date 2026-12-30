@@ -4,9 +4,9 @@ Our two expenses are still fixed in the code. In this chapter they move to a dat
 
 === Adding the database
 
-We use Micronaut Data JDBC, which feels similar to Spring Data, and H2, a database that runs inside our application. Use the _Diff_ button from <<inside-a-micronaut-project>> with the features `data-jdbc`, `h2` and `validation`, and copy the new dependencies to `build.gradle.kts`.
+We use Micronaut Data JDBC, which is similar to Spring Data, and H2, an embedded database that runs inside our application. In Micronaut Launch, select the features `data-jdbc`, `h2` and `validation`, click _Diff_ and copy the new dependencies into `build.gradle.kts`.
 
-Two of them are annotation processors, one for the database and one for validation. In `application.properties`, we describe the connection:
+Two of them are annotation processors: one for database access and another for validation. Next, we configure the database connection in `application.properties`:
 
 [source%unbreakable,properties]
 ----
@@ -153,7 +153,7 @@ public class ExpenseController {
 
 `@ExecuteOn` is the annotation from <<core-differences>>. JDBC makes the thread wait for the database, so these methods should not run on the event loop. On the class, it applies to every method, even to `currency()`, which would not need it. Nothing warns you if you forget it. The application still works, but it can get slow when many requests arrive at once.
 
-The parameter `id` has the same name as `{id}` in the path, so Micronaut connects the two by itself. In Spring, you would add `@PathVariable`. The names are also checked during compilation.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-_route_compile_time_validation[Route Compile-Time Validation]] With a typo like `@Delete("/{di}")`, the build fails:
+Micronaut automatically matches the `id` parameter to `{id}` in the route. Unlike in Spring, you don't need `@PathVariable`. Micronaut also checks these names during compilation.footnote:[Micronaut documentation, https://docs.micronaut.io/5.2.x/http/#http-_route_compile_time_validation[Route Compile-Time Validation]] A typo such as `@Delete("/{di}")` causes the build to fail:
 
 [source%unbreakable,text]
 ----

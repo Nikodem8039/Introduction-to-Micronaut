@@ -1,6 +1,6 @@
 == Inside a Micronaut Project
 
-From the outside, a new Micronaut project looks almost like one from Spring Boot. This chapter is about the parts that work differently.
+Before writing any code, let's set up a Micronaut project and take a look at what the generated files contain.
 
 === Micronaut Launch
 
@@ -12,12 +12,8 @@ image::micronaut-launch.png[pdfwidth=80%]
 
 What Spring Initializr calls dependencies are _features_ here. A feature can also bring its own configuration and annotation processors.
 
-The _Diff_ button is useful even after you have created your project. It shows line by line what a feature would change in the generated files, so you can add it to an existing project by hand. We will do this with the database in <<storing-expenses>>, so leave the features empty for now. _Generate Project_ then downloads the project as a zip file.
+The _Diff_ button is useful even after you have created your project. It shows line by line what a feature would change in the generated files, so you can add it to an existing project by hand. We will do this with the database in <<storing-expenses>>, so leave the features empty for now. Then click _Generate Project_ to download the project as a zip file.
 
-// Optional screenshot: Micronaut Launch with the features "data-jdbc" and "h2" selected and the Diff window open.
-// Save it as docs/src/main/images/launch-diff.png and remove the slashes in the next two lines.
-// .The changes that the database features would make
-// image::launch-diff.png[pdfwidth=80%]
 
 === Project structure
 

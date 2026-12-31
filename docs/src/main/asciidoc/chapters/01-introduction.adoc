@@ -5,6 +5,8 @@ However, the Java ecosystem offers several other frameworks worth exploring.
 One of these frameworks is Micronaut, which provides a familiar development experience while taking a different approach under the hood. 
 This guide explores its features, architecture and key differences compared to the Spring Boot framework.
 
+The sample code for both frameworks is at https://github.com/Nikodem8039/Introduction-to-Micronaut
+
 === What is Micronaut?
 
 Micronaut is an open-source framework for building applications on the Java Virtual Machine. 
@@ -51,8 +53,6 @@ When we are done, our expense tracker will be able to:
 * show everything on a simple web page
 
 Note: The app grows step by step, and important differences to Spring Boot are pointed out along the way.
-
-The code for both versions is at https://github.com/Nikodem8039/Introduction-to-Micronaut
 
 === Prerequisites
 

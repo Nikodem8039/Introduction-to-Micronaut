@@ -81,7 +81,7 @@
                             <doctype>book</doctype>
                             <backend>pdf</backend>
                             <outputDirectory>${asciidoctorOutDirectory}/pdf</outputDirectory>
-                            <outputFile>SY2627.5DHIF.Drabik.Introduction-to-Micronaut-A-Comparison-with-Spring-Boot.pdf</outputFile>
+                            <outputFile>SY2627.5DHIF.Drabik.Introduction-to-Micronaut.pdf</outputFile>
                             <enableVerbose>true</enableVerbose>
                             <attributes>
                                 <icons>font</icons>

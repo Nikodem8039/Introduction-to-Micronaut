@@ -2,7 +2,7 @@
 
 A starter's guide that compares Micronaut with Spring Boot by building a small expense tracker.
 
-**[Read the guide (PDF)](docs/SY2627.5DHIF.Drabik.Introduction-to-Micronaut-A-Comparison-with-Spring-Boot.pdf)**
+**[Read the guide (PDF)](docs/SY2627.5DHIF.Drabik.Introduction-to-Micronaut.pdf)**
 
 - `Micronaut-Introduction-Demo/`: the expense tracker in Micronaut
 - `Spring-Boot-Comparison/`: the same app in Spring Boot
